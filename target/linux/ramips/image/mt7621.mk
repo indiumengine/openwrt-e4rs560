@@ -3526,3 +3526,23 @@ define Device/zyxel_wsm20
   KERNEL_INITRAMFS := kernel-bin | lzma | fit lzma $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb | znet-header V1.00(ABZF.0)C0
 endef
 TARGET_DEVICES += zyxel_wsm20
+
+define Device/e4rs560g1
+  $(Device/dsa-migration)
+  $(Device/uimage-lzma-loader)
+  DEVICE_VENDOR := LAB5604
+  DEVICE_MODEL := E4RS560G1
+  IMAGE_SIZE := 16000k
+  KERNEL_SIZE := 8192k
+  DEVICE_PACKAGES := kmod-fs-ext4 \
+  kmod-i2c-gpio kmod-sdhci-mt7620 \
+	kmod-sfp kmod-usb3 kmod-usb-ledtrig-usbport \
+  kmod-usb-common kmod-nls_base kmod-usbcore kmod-xhci-hcd \
+  kmod-kmod-xhci-mtk
+  KERNEL := kernel-bin | lzma | fit lzma $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb
+  KERNEL_INITRAMFS := kernel-bin | lzma | fit lzma $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb
+  IMAGE/kernel.img := append-kernel
+  IMAGE/rootfs.img := append-rootfs | pad-to $(ROOTFS_PARTSIZE)
+  SUPPORTED_DEVICES += mt7621
+endef
+TARGET_DEVICES += e4rs560g1
