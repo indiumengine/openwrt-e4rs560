@@ -1,7 +1,7 @@
-From 5a403f4b087f73a0a9f50ebc2d80949df9b11476 Mon Sep 17 00:00:00 2001
+From d29ba4167dd9e1d2b91acd2f129352b95c59c3f3 Mon Sep 17 00:00:00 2001
 From: Zhiyuan Wan <kmlinuxm@gmail.com>
 Date: Tue, 3 Dec 2024 13:03:50 +0800
-Subject: [PATCH] net: phy: realtek: add combo mode support for RTL8211FS
+Subject: [PATCH 2/2] net: phy: realtek: add combo mode support for RTL8211FS
 
 The RTL8211FS chip is an ethernet transceiver with both copper MDIX and
 optical (SGMII) port, and it has ability to switch between copper and
@@ -16,11 +16,11 @@ transceiver chip, allows this transceiver works in combo mode.
 Signed-off-by: Yuki Lee <febrieac@outlook.com>
 Signed-off-by: Zhiyuan Wan <kmlinuxm@gmail.com>
 ---
- drivers/net/phy/realtek.c | 68 ++++++++++++++++++++++++++++++++++++++-
- 1 file changed, 67 insertions(+), 1 deletion(-)
+ drivers/net/phy/realtek.c | 67 ++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 66 insertions(+), 1 deletion(-)
 
 diff --git a/drivers/net/phy/realtek.c b/drivers/net/phy/realtek.c
-index 8a38b02ad..d00600a70 100644
+index 0ef636d7b..110f10835 100644
 --- a/drivers/net/phy/realtek.c
 +++ b/drivers/net/phy/realtek.c
 @@ -33,6 +33,11 @@
@@ -43,7 +43,7 @@ index 8a38b02ad..d00600a70 100644
  	struct clk *clk;
  };
  
-@@ -175,6 +181,45 @@ static int rtl821x_probe(struct phy_device *phydev)
+@@ -175,6 +181,44 @@ static int rtl821x_probe(struct phy_device *phydev)
  	return 0;
  }
  
@@ -70,8 +70,7 @@ index 8a38b02ad..d00600a70 100644
 +	if (ret < 0)
 +		return ret;
 +
-+	linkmode_and(phydev->advertising, phydev->advertising,
-+		     phydev->supported);
++	linkmode_copy(phydev->advertising, phydev->supported);
 +
 +	if (rtl8211f_mode(phydev) == RTL8211FS_MODE_FIBER) {
 +		dev_dbg(&phydev->mdio.dev, "fiber link up");
@@ -89,7 +88,7 @@ index 8a38b02ad..d00600a70 100644
  static int rtl8201_ack_interrupt(struct phy_device *phydev)
  {
  	int err;
-@@ -744,6 +789,26 @@ static int rtlgen_read_status(struct phy_device *phydev)
+@@ -744,6 +788,26 @@ static int rtlgen_read_status(struct phy_device *phydev)
  	return 0;
  }
  
@@ -116,7 +115,7 @@ index 8a38b02ad..d00600a70 100644
  static int rtlgen_read_mmd(struct phy_device *phydev, int devnum, u16 regnum)
  {
  	int ret;
-@@ -1387,7 +1452,8 @@ static struct phy_driver realtek_drvs[] = {
+@@ -1387,7 +1451,8 @@ static struct phy_driver realtek_drvs[] = {
  		.name		= "RTL8211F Gigabit Ethernet",
  		.probe		= rtl821x_probe,
  		.config_init	= &rtl8211f_config_init,

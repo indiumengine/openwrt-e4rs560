@@ -1,30 +1,36 @@
-From b9161fc24642e459a729d03ac58fc4340f811320 Mon Sep 17 00:00:00 2001
+From f0863f1aa6398364992823e49d6aa96e8c68c1f6 Mon Sep 17 00:00:00 2001
 From: Zhiyuan Wan <kmlinuxm@gmail.com>
 Date: Tue, 3 Dec 2024 11:32:18 +0800
-Subject: [PATCH 1/2] net: phy: realtek: disable broadcast address feature of
- rtl8211f
+Subject: [PATCH net-next v2] net: phy: realtek: disable broadcast address
+ feature of rtl8211f
 
-This feature is enabled defaultly after a reset of this transceiver.
-When this feature is enabled, the phy not only responds to the
-configuration PHY address by pin states on board, but also responds
-to address 0, the optional broadcast address of the MDIO bus.
+This feature is automatically enabled after a reset of this
+transceiver. When this feature is enabled, the phy not only
+responds to the configured PHY address by pin states on board,
+but also responds to address 0, the optional broadcast address
+of the MDIO bus.
 
 But some MDIO device like mt7530 switch chip (integrated in mt7621
 SoC), also use address 0 to configure a specific port, when use
 mt7530 and rtl8211f together, it usually causes address conflict,
-leads to the port of RTL8211FS stops working.
+leads to the port of rtl8211f stops working.
 
 This patch disables broadcast address feature of rtl8211f, and
 returns -ENODEV if using broadcast address (0) as phy address.
 
-Reviewed-by: Yuki Lee <febrieac@outlook.com>
+Hardware design hint:
+This PHY only support address 1-7, and DO NOT tie all PHYAD pins
+ground when you connect more than one PHY on a MDIO bus.
+If you do that, this PHY will automatically take the first address
+appeared on the MDIO bus as it's address, causing address conflict.
+
 Signed-off-by: Zhiyuan Wan <kmlinuxm@gmail.com>
 ---
  drivers/net/phy/realtek.c | 12 ++++++++++++
  1 file changed, 12 insertions(+)
 
 diff --git a/drivers/net/phy/realtek.c b/drivers/net/phy/realtek.c
-index f65d7f1f3..8a38b02ad 100644
+index f65d7f1f3..62e0551b8 100644
 --- a/drivers/net/phy/realtek.c
 +++ b/drivers/net/phy/realtek.c
 @@ -31,6 +31,7 @@
@@ -40,13 +46,13 @@ index f65d7f1f3..8a38b02ad 100644
  				     "failed to get phy clock\n");
  
 +	dev_dbg(dev, "disabling MDIO address 0 for this phy");
-+	ret = phy_modify_paged_changed(phydev, 0xa43, RTL8211F_PHYCR1,
-+				       RTL8211F_PHYAD0_EN, 0);
++	ret = phy_modify_paged(phydev, 0xa43, RTL8211F_PHYCR1,
++			       RTL8211F_PHYAD0_EN, 0);
 +	if (ret < 0) {
-+		dev_err(dev, "disabling MDIO address 0 failed: %pe\n",
-+			ERR_PTR(ret));
++		return dev_err_probe(dev, ret,
++				     "disabling MDIO address 0 failed\n");
 +	}
-+	/* Don't allow using broadcast address as PHY address */
++	/* Deny broadcast address as PHY address */
 +	if (phydev->mdio.addr == 0)
 +		return -ENODEV;
 +
