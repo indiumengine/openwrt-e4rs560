@@ -114,9 +114,9 @@
 &i2c {
 	status = "okay";
 
-	pca9554_gpio: pca9554@20 {
+	pca9554_gpio: pca9554@38 {
 		compatible = "nxp,pca9554";
-		reg = <0x20>;
+		reg = <0x38>;
 	};
 
 };
