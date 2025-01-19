@@ -1717,9 +1717,9 @@ define Device/zyxel_nwa50ax-pro
 endef
 TARGET_DEVICES += zyxel_nwa50ax-pro
 
-define Device/e4rs560g2
+define Device/e4rs560g2_1g_es
   DEVICE_VENDOR := indiumengine
-  DEVICE_MODEL := e4rs560g2_1g_es
+  DEVICE_MODEL := E4RS560G2_1G_ES
   DEVICE_DTS := mt7981b-e4rs560g2-1g-es
   DEVICE_DTS_DIR := ../dts
   IMAGES := sysupgrade.bin
@@ -1734,3 +1734,5 @@ define Device/e4rs560g2
   IMAGE/sysupgrade.bin := append-kernel | fit gzip $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb external-static-with-rootfs | pad-rootfs | append-metadata
 endef
 TARGET_DEVICES += e4rs560g2_1g_es
+
+
