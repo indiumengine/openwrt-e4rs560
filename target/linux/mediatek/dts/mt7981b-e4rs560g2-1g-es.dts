@@ -9,7 +9,7 @@
 
 / {
 	model = "E4RS560G2_1G_ES";
-	compatible = "indiumengine, e4rs560g2-1g-es", "mediatek,mt7981";
+	compatible = "indiumengine,e4rs560g2-1g-es","mediatek,mt7981";
 
 	aliases {
 		serial0 = &uart0;
@@ -199,7 +199,7 @@
 			firmware: partition@180000{
 				compatible = "denx,fit";
 				label = "firmware";
-				reg = <0x180000 0xe80000>;			
+				reg = <0x180000 0x1e00000>;			
 			};
 		};
 	};
@@ -306,6 +306,18 @@
 			groups = "wf0_mode1";
 		};
 	};
+	mmc0_pins_default: mmc0-pins-default {
+        	mux {
+            		function = "flash";
+            		groups = "emmc_45";
+        	};
+    	};
+	mmc0_pins_uhs: mmc0-pins-uhs {
+        	mux {
+            		function = "flash";
+            		groups = "emmc_45";
+        	};
+    	};
 };
 
 &uart0 {
@@ -322,6 +334,15 @@
 
 &wifi {
 	status = "disabled";
+};
+&mmc0 {
+	status = "okay";
+    	pinctrl-names = "default", "state_uhs";
+    	pinctrl-0 = <&mmc0_pins_default>;
+    	pinctrl-1 = <&mmc0_pins_uhs>;
+    	bus-width = <8>;
+	max-frequency = <25000000>;
+	vmmc-supply = <&reg_3p3v>;
 };
 
 &pcie {
