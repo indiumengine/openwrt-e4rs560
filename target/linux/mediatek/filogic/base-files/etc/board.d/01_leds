@@ -135,8 +135,11 @@ zyxel,ex5601-t0-ubootmod)
 	;;
 indiumengine,e4rs560g2_1g_es|\
 indiumengine,e4rs560g2)
-	ucidef_set_led_netdev  "led_sfp_link0" "lan6" "link"
-	ucidef_set_led_netdev  "led_sfp_link1" "lan6" "rx tx"
+	ucidef_set_led_netdev  "sfp_linkup" "sfp_linkup" "led_sfp_link0" "lan6" "link"
+	ucidef_set_led_netdev  "sfp_act" "sfp_act" "led_sfp_link1" "lan6" "rx tx"
+	ucidef_set_led_netdev  "wan_up" "wan_up" "led_wan_y" "wan" "link"
+	ucidef_set_led_netdev  "wan_act" "wan_act" "led_wan_g" "wan" "rx tx"
+	ucidef_set_led_timer "system_run" "system_run" "sys" "1000" "1000"
 	;;
 esac
 

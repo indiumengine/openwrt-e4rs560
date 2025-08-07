@@ -108,7 +108,7 @@
 		reg = <0>;
 		phy-mode = "2500base-x";
 		nvmem-cell-names = "mac-address";
-		nvmem-cells = <&macaddr_factory_4>;
+		nvmem-cells = <&macaddr_factory_0 0>;
 
 		fixed-link {
 			speed = <2500>;
@@ -124,7 +124,7 @@
 		phy-mode = "gmii";
 		phy-handle = <&int_gbe_phy>;
 		nvmem-cell-names = "mac-address";
-		nvmem-cells = <&macaddr_factory_24>;
+		nvmem-cells = <&macaddr_factory_10 0>;
 	};
 };
 
@@ -144,60 +144,6 @@
 	pinctrl-names = "default";
 	pinctrl-0 = <&spi2_flash_pins>;
 	status = "okay";
-
-	spi-nor@0 {
-		compatible = "jedec,spi-nor";
-		reg = <0>;
-		spi-max-frequency = <25000000>;
-		spi-tx-bus-width = <4>;
-		spi-rx-bus-width = <4>;
-
-		partitions@0 {
-			compatible = "fixed-partitions";
-			#address-cells = <1>;
-			#size-cells = <1>;
-
-			bl2:partition@00000 {
-				label = "bl2";
-				reg = <0x00000 0x40000>;
-				read-only;
-			};
-			u_boot_env:partition@40000{
-				label = "u-boot-env";
-				reg = <0x40000 0x10000>;
-			};
-
-			factory: partition@50000 {
-				label = "factory";
-				reg = <0x50000 0x30000>;
-				nvmem-layout {
-					compatible = "fixed-layout";
-					#address-cells = <1>;
-					#size-cells = <1>;
-
-					eeprom_factory_0: eeprom@0 {
-						reg = <0x0 0x4>;
-					};
-
-					macaddr_factory_4: macaddr@4 {
-						reg = <0x4 0x6>;
-						compatible = "mac-base";
-					};
-
-					macaddr_factory_24: macaddr@24 {
-						reg = <0x24 0x6>;
-						compatible = "mac-base";
-					};
-				};
-			};
-
-			fip: partition@100000 {
-				label = "fip";
-				reg = <0x80000 0x100000>;
-				read-only;
-			};
-		};
-	};
 };
 
 &switch {
@@ -352,14 +298,42 @@
 	card@0 {
 		compatible = "mmc-card";
 		reg = <0>;
-		block{
+
+		block {
 			compatible = "block-device";
-			partitions{
-				emmc_rootdisk: block-partition-production {
-					partname = "production";
+			partitions {
+				block-partition-env {
+					partname = "u-boot-env";
+
+					nvmem-layout {
+						compatible = "u-boot,env";
+					};
 				};
-				emmc_user: user-partition{
-					partname = "user-space";
+
+				block-partition-factory {
+					partname = "factory";
+
+					nvmem-layout {
+						compatible = "fixed-layout";
+						#address-cells = <1>;
+						#size-cells = <1>;
+
+						macaddr_factory_0: macaddr@0 {
+							compatible = "mac-base";
+							reg = <0x0 0x6>;
+							#nvmem-cell-cells = <1>;
+						};
+
+						macaddr_factory_10: macaddr@10 {
+							compatible = "mac-base";
+							reg = <0x10 0x6>;
+							#nvmem-cell-cells = <1>;
+						};
+					};
+				};
+				emmc_rootdisk: block-partition-firmware {
+					partname = "firmware";
+					compatible = "denx,fit";
 				};
 			};
 		};
