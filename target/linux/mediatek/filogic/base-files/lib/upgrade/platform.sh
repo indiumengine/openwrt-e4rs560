@@ -73,6 +73,7 @@ platform_do_upgrade() {
 	bananapi,bpi-r4-poe|\
 	cmcc,rax3000m|\
 	indiumengine,e4rs560g2-1g-es|\
+	indiumengine,e4rs560g2|\
 	gatonetworks,gdsp|\
 	h3c,magic-nx30-pro|\
 	jcg,q30-pro|\

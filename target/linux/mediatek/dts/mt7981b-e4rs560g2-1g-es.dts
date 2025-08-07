@@ -44,14 +44,14 @@
  		compatible = "i2c-gpio";
 		sda-gpios = <&pio 48 GPIO_ACTIVE_HIGH>;
 		scl-gpios = <&pio 49 GPIO_ACTIVE_HIGH>;
-		i2c-gpio,delay-us = <50>;
+		i2c-gpio,delay-us = <5>;
 	};
 	poe_i2c:poe_i2c{
 		label = "poe_i2c";
 		compatible = "i2c-gpio";
 		sda-gpios = <&pio 44 GPIO_ACTIVE_HIGH>;
 		scl-gpios = <&pio 46 GPIO_ACTIVE_HIGH>;
-		i2c-gpio,delay-us = <50>;
+		i2c-gpio,delay-us = <5>;
 	};
 	sfp:sfp{
 		label = "sfp";
@@ -305,6 +305,11 @@
 			function = "gpio";
 			groups = "wf0_mode1";
 		};
+		conf-pu {
+                        pins = "WF_TOP_DATA", "WF_HB2", "WF_HB4", "WF_HB0";
+                        drive-strength = <8>;
+                        bias-pull-up = <103>;
+                };
 	};
 	mmc0_pins_default: mmc0-pins-default {
         	mux {
@@ -327,7 +332,11 @@
 &usb_phy {
 	status = "okay";
 };
-
+&xhci {
+	phys = <&u2port0 PHY_TYPE_USB2>;
+	status = "okay";
+	mediatek,u3p-dis-msk = <0x1>;
+};
 &watchdog {
 	status = "okay";
 };

@@ -1735,4 +1735,15 @@ define Device/indiumengine_e4rs560g2-1g-es
 endef
 TARGET_DEVICES += indiumengine_e4rs560g2-1g-es
 
-
+define Device/indiumengine_e4rs560g2
+  DEVICE_VENDOR := indiumengine
+  DEVICE_MODEL := E4RS560G2
+  DEVICE_DTS := mt7981b-e4rs560g2
+  DEVICE_DTS_DIR := ../dts
+  IMAGES := sysupgrade.bin
+  KERNEL := kernel-bin | gzip
+  KERNEL_INITRAMFS := kernel-bin | lzma | \
+        fit lzma $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb with-initrd | pad-to 64k
+  IMAGE/sysupgrade.bin := append-kernel | fit gzip $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb external-static-with-rootfs | pad-rootfs | append-metadata
+endef
+TARGET_DEVICES += indiumengine_e4rs560g2

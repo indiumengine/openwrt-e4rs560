@@ -133,6 +133,11 @@ zyxel,ex5601-t0-ubootmod)
 	ucidef_set_led_netdev "wifi-24g" "WIFI-2.4G" "green:wifi24g" "phy0-ap0" "link tx rx"
 	ucidef_set_led_netdev "wifi-5g" "WIFI-5G" "green:wifi5g" "phy1-ap0" "link tx rx"
 	;;
+indiumengine,e4rs560g2_1g_es|\
+indiumengine,e4rs560g2)
+	ucidef_set_led_netdev  "led_sfp_link0" "lan6" "link"
+	ucidef_set_led_netdev  "led_sfp_link1" "lan6" "rx tx"
+	;;
 esac
 
 board_config_flush
